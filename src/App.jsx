@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -15,8 +15,11 @@ import TextType from './components/TextType';
 import DepthCarousel from './components/DepthCarousel';
 import TextLoop from './components/TextLoop';
 import Preloader from './components/Preloader';
+import InterestsSection from './components/InterestsSection';
 import DesignLightbox from './components/DesignLightbox';
 import MobileBottomNav from './components/MobileBottomNav';
+
+const AxolotlCompanion = lazy(() => import('./components/AxolotlCompanion'));
 
 const getTimeBasedGreeting = () => {
   const hour = new Date().getHours();
@@ -56,7 +59,7 @@ export default function App() {
     const container = mainScrollContainerRef.current;
     if (!container) return;
 
-    const sections = ['home', 'about', 'works', 'skills', 'designs', 'contact'];
+    const sections = ['home', 'about', 'works', 'skills', 'designs', 'interests', 'contact'];
     const handleScroll = () => {
       const containerRect = container.getBoundingClientRect();
       const triggerLine = container.clientHeight * 0.35;
@@ -334,7 +337,7 @@ export default function App() {
             </section>
 
             {/* PAGE 2: ABOUT ME SECTION */}
-            <section id="about" className="min-h-[100dvh] md:h-screen w-full md:w-screen p-2 sm:p-4 md:p-5 flex items-center justify-center md:snap-start pb-20 md:pb-5">
+            <section id="about" className="min-h-[100dvh] md:h-screen w-full md:w-screen relative flex items-stretch justify-center md:snap-start">
               <AboutSection />
             </section>
 
@@ -428,7 +431,12 @@ export default function App() {
               </div>
             </section>
 
-            {/* PAGE 5: CONTACT SECTION */}
+            {/* PAGE 5: INTERESTS SECTION */}
+            <section id="interests" className="min-h-[100dvh] md:h-screen w-full md:w-screen p-2 sm:p-4 md:p-5 flex items-center justify-center md:snap-start pb-20 md:pb-5">
+              <InterestsSection />
+            </section>
+
+            {/* PAGE 6: CONTACT SECTION */}
             <section id="contact" className="min-h-[100dvh] md:h-screen w-full md:w-screen p-2 sm:p-4 md:p-5 flex items-center justify-center md:snap-start pb-20 md:pb-5">
               <ContactSection />
             </section>
@@ -453,6 +461,12 @@ export default function App() {
           onClose={() => setActiveDesign(null)}
           onNavigate={(newIndex) => setActiveDesign(designShowcaseItems[newIndex])}
         />
+      )}
+      {/* Interactive Roaming Axolotl Companion */}
+      {!isLoading && (
+        <Suspense fallback={null}>
+          <AxolotlCompanion />
+        </Suspense>
       )}
     </div>
   );

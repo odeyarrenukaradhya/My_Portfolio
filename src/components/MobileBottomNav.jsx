@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, User, Briefcase, Sparkles, Palette, Mail } from 'lucide-react';
+import { Home, User, Briefcase, Sparkles, Palette, Camera, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function MobileBottomNav({ activeSection = '#home', onNavigate }) {
@@ -9,6 +9,7 @@ export default function MobileBottomNav({ activeSection = '#home', onNavigate })
     { id: 'works', label: 'Works', icon: Briefcase },
     { id: 'skills', label: 'Skills', icon: Sparkles },
     { id: 'designs', label: 'Designs', icon: Palette },
+    { id: 'interests', label: 'Interests', icon: Camera },
     { id: 'contact', label: 'Contact', icon: Mail },
   ];
 
@@ -40,7 +41,7 @@ export default function MobileBottomNav({ activeSection = '#home', onNavigate })
               key={item.id}
               onClick={() => handleClick(item.id)}
               aria-label={item.label}
-              className="relative flex flex-col items-center justify-center py-1 px-1.5 rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group focus:outline-none min-w-[48px]"
+              className="relative flex flex-col items-center justify-center py-1 px-1 sm:px-1.5 rounded-xl cursor-pointer transition-all duration-200 active:scale-95 group focus:outline-none min-w-[44px] sm:min-w-[48px]"
             >
               {/* Subtle Active Pill Glow Background */}
               {isActive && (

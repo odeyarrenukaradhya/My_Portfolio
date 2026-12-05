@@ -10,6 +10,7 @@ export default function Navbar({ onNavigate, activeHref = '#home' }) {
     { label: 'Works', href: '#works' },
     { label: 'Skills', href: '#skills' },
     { label: 'Designs', href: '#designs' },
+    { label: 'Interests', href: '#interests' },
     { label: 'Contact', href: '#contact' },
   ];
 
