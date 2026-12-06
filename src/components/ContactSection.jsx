@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Mail, MapPin, Phone, Dribbble, Instagram, Linkedin, Send, Check } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 const BehanceIcon = ({ className = "w-4 h-4" }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -15,11 +15,117 @@ export default function ContactSection() {
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isFlying, setIsFlying] = useState(false);
+  const [trailD, setTrailD] = useState('');
+
+  const formCardRef = useRef(null);
+  const sendIconRef = useRef(null);
+  const planeRef = useRef(null);
+  const trailPathRef = useRef(null);
+  const timersRef = useRef([]);
+  const rafRef = useRef(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setIsSubmitted(true);
-    setTimeout(() => setIsSubmitted(false), 4000);
+    if (isFlying || isSubmitted) return;
+
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+
+    if (reduceMotion || !formCardRef.current || !sendIconRef.current) {
+      setIsSubmitted(true);
+      timersRef.current.push(setTimeout(() => setIsSubmitted(false), 3200));
+      return;
+    }
+
+    const cardRect = formCardRef.current.getBoundingClientRect();
+    const iconRect = sendIconRef.current.getBoundingClientRect();
+    const startX = iconRect.left - cardRect.left + iconRect.width / 2;
+    const startY = iconRect.top - cardRect.top + iconRect.height / 2;
+
+    // Smooth tilted elliptical flight loop starting and landing cleanly at the Send icon
+    const rx = Math.min(cardRect.width * 0.24, 155);
+    const ry = Math.min(cardRect.height * 0.27, 130);
+    const tilt = (-38 * Math.PI) / 180;
+    const cosT = Math.cos(tilt);
+    const sinT = Math.sin(tilt);
+
+    const pointAt = (theta) => {
+      const lx = rx * Math.sin(theta);
+      const ly = -ry * (1 - Math.cos(theta));
+      return {
+        x: startX + lx * cosT - ly * sinT,
+        y: startY + lx * sinT + ly * cosT,
+      };
+    };
+
+    const tangentAt = (theta) => {
+      const dlx = rx * Math.cos(theta);
+      const dly = -ry * Math.sin(theta);
+      return {
+        vx: dlx * cosT - dly * sinT,
+        vy: dlx * sinT + dly * cosT,
+      };
+    };
+
+    // Prebuild smooth SVG path for subtle dashed flight trail
+    const samples = 48;
+    const pts = [];
+    for (let i = 0; i <= samples; i++) {
+      const pt = pointAt((i / samples) * Math.PI * 2);
+      pts.push(`${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`);
+    }
+    setTrailD(pts.join(' '));
+    setIsFlying(true);
+
+    const duration = 1550;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const raw = Math.min(1, (now - startTime) / duration);
+      // Smooth sine ease in/out so takeoff, soaring, and landing feel effortless
+      const eased = 0.5 - 0.5 * Math.cos(Math.PI * raw);
+      const theta = eased * Math.PI * 2;
+      const pos = pointAt(theta);
+      const tan = tangentAt(theta);
+      const headingDeg = (Math.atan2(tan.vy, tan.vx) * 180) / Math.PI;
+      const iconAngle = headingDeg + 45;
+      const scale = 1 + 0.48 * Math.sin(Math.PI * raw);
+
+      if (planeRef.current) {
+        planeRef.current.style.transform = `translate3d(${(pos.x - 10).toFixed(2)}px, ${(pos.y - 10).toFixed(2)}px, 0) rotate(${iconAngle.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      }
+
+      if (trailPathRef.current) {
+        const totalLen = trailPathRef.current.getTotalLength?.() || 0;
+        if (totalLen > 0) {
+          trailPathRef.current.style.strokeDasharray = `${totalLen}`;
+          trailPathRef.current.style.strokeDashoffset = `${totalLen * (1 - eased)}`;
+          trailPathRef.current.style.opacity = `${Math.sin(Math.PI * raw) * 0.5}`;
+        }
+      }
+
+      if (raw < 1) {
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        rafRef.current = 0;
+        setIsFlying(false);
+        setTrailD('');
+        setIsSubmitted(true);
+        timersRef.current.push(setTimeout(() => setIsSubmitted(false), 3000));
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(step);
   };
 
   return (
@@ -102,26 +208,71 @@ export default function ContactSection() {
             </div>
           </div>
 
-          {/* Bottom Social Icons Row */}
+          {/* Bottom Social Icons Row with 3D Flip on Hover */}
           <div className="pt-4 sm:pt-6 flex items-center gap-2.5">
-            <a href="https://dribbble.com/renukaradhya-odeyar" target="_blank" rel="noopener noreferrer" aria-label="Dribbble" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200">
-              <Dribbble className="w-4 h-4" />
-            </a>
-            <a href="https://www.instagram.com/renukaradhyaodeyar/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200">
-              <Instagram className="w-4 h-4" />
-            </a>
-            <a href="https://www.linkedin.com/in/renukaradhyaodeyar/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200">
-              <Linkedin className="w-4 h-4" />
-            </a>
-            <a href="https://www.behance.net/renukarodeyar" target="_blank" rel="noopener noreferrer" aria-label="Behance" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-neutral-200 flex items-center justify-center text-neutral-600 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-all duration-200">
-              <BehanceIcon className="w-4 h-4" />
-            </a>
+            {[
+              { label: 'Dribbble', url: 'https://dribbble.com/renukaradhya-odeyar', icon: <Dribbble className="w-4 h-4" /> },
+              { label: 'Instagram', url: 'https://www.instagram.com/renukaradhyaodeyar/', icon: <Instagram className="w-4 h-4" /> },
+              { label: 'LinkedIn', url: 'https://www.linkedin.com/in/renukaradhyaodeyar/', icon: <Linkedin className="w-4 h-4" /> },
+              { label: 'Behance', url: 'https://www.behance.net/renukarodeyar', icon: <BehanceIcon className="w-4 h-4" /> },
+            ].map((social) => (
+              <a
+                key={social.label}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                className="group relative w-8 h-8 sm:w-9 sm:h-9 cursor-pointer [perspective:600px]"
+              >
+                <span className="relative block w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+                  {/* Front Face */}
+                  <span className="absolute inset-0 rounded-xl border border-neutral-200 bg-white flex items-center justify-center text-neutral-600 [backface-visibility:hidden]">
+                    {social.icon}
+                  </span>
+                  {/* Back Face (revealed on 3D flip) */}
+                  <span className="absolute inset-0 rounded-xl border border-neutral-900 bg-neutral-900 flex items-center justify-center text-[#a3f036] [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-sm">
+                    {social.icon}
+                  </span>
+                </span>
+              </a>
+            ))}
           </div>
 
         </div>
 
         {/* RIGHT COLUMN: Professional Contact Form Card */}
-        <div className="w-full lg:w-7/12 bg-[#a3f036] rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 md:p-7 flex flex-col justify-between text-neutral-900 shadow-md">
+        <div
+          ref={formCardRef}
+          className="w-full lg:w-7/12 bg-[#a3f036] rounded-[20px] sm:rounded-[28px] p-4 sm:p-6 md:p-7 flex flex-col justify-between text-neutral-900 shadow-md relative overflow-hidden"
+        >
+          {/* Smooth Effortless Paper-Plane Flight Overlay */}
+          {isFlying && (
+            <>
+              {trailD && (
+                <svg
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full z-20"
+                >
+                  <path
+                    ref={trailPathRef}
+                    d={trailD}
+                    fill="none"
+                    stroke="#0f172a"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    style={{ opacity: 0 }}
+                  />
+                </svg>
+              )}
+              <div
+                ref={planeRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 z-30 w-5 h-5 text-neutral-950 flex items-center justify-center drop-shadow-[0_6px_10px_rgba(0,0,0,0.22)] will-change-transform"
+              >
+                <Send className="w-5 h-5 stroke-[2.3]" />
+              </div>
+            </>
+          )}
           
           <div>
             <h2 className="font-sans font-extrabold text-lg xs:text-xl sm:text-3xl md:text-4xl leading-tight text-neutral-950 tracking-tight">
@@ -185,8 +336,15 @@ export default function ContactSection() {
                     </>
                   ) : (
                     <>
-                      <span>Send Message</span>
-                      <Send className="w-4 h-4" />
+                      <span>{isFlying ? 'Sending...' : 'Send Message'}</span>
+                      <span
+                        ref={sendIconRef}
+                        className={`inline-flex items-center justify-center transition-opacity duration-150 ${
+                          isFlying ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      >
+                        <Send className="w-4 h-4" />
+                      </span>
                     </>
                   )}
                 </motion.button>
