@@ -12,6 +12,16 @@
     font-weight: 600;
   }
 
+  .font-gumona {
+    font-family: "Gumona", "Barlow Condensed", "Outfit", sans-serif;
+    font-weight: 700;
+  }
+
+  .font-hero-display {
+    font-family: "DynaPuff", "Chewy", "Outfit", sans-serif;
+    font-weight: 700;
+  }
+
   .text-stroke-headline {
     color: transparent;
     -webkit-text-stroke: 2.2px #0f172a;

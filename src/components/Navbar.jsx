@@ -74,7 +74,13 @@ export default function Navbar({ onNavigate, activeHref = '#home' }) {
         className="bg-[#a3f036] hover:bg-[#b5ff47] text-black px-3.5 sm:px-7 py-1.5 sm:py-2.5 rounded-full font-sans font-extrabold text-[12px] sm:text-[15px] flex items-center gap-1 sm:gap-2 border-[2px] sm:border-[2.5px] border-black shadow-[2px_2px_0px_0px_#000000] sm:shadow-[4px_4px_0px_0px_#000000] hover:shadow-[6px_6px_0px_0px_#000000] transition-all duration-200 cursor-pointer group z-50 whitespace-nowrap flex-shrink-0"
       >
         <span>Let's Talk</span>
-        <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <span className="relative inline-flex items-center justify-center w-3.5 h-3.5 sm:w-4 sm:h-4 overflow-hidden">
+          <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3] transition-transform duration-300 ease-out group-hover:translate-x-[135%] group-hover:-translate-y-[135%]" />
+          <ArrowUpRight
+            aria-hidden="true"
+            className="absolute inset-0 w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3] -translate-x-[135%] translate-y-[135%] transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
+          />
+        </span>
       </motion.a>
     </header>
   );

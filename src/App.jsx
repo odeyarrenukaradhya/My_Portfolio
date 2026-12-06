@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
@@ -12,14 +12,11 @@ import InfiniteSpiral from './components/InfiniteSpiral';
 import ContactSection from './components/ContactSection';
 import SkillsSection from './components/SkillsSection';
 import TextType from './components/TextType';
-import DepthCarousel from './components/DepthCarousel';
-import TextLoop from './components/TextLoop';
+import CircularCarousel from './components/CircularCarousel';
 import Preloader from './components/Preloader';
 import InterestsSection from './components/InterestsSection';
 import DesignLightbox from './components/DesignLightbox';
 import MobileBottomNav from './components/MobileBottomNav';
-
-const AxolotlCompanion = lazy(() => import('./components/AxolotlCompanion'));
 
 const getTimeBasedGreeting = () => {
   const hour = new Date().getHours();
@@ -114,6 +111,8 @@ export default function App() {
       tags: 'UI/UX Design • React • Product Design',
       specs: '12+ Screens • 3 User Flows • 1 Design System',
       image: '/eco-snap.jpg',
+      laptopImage: '/mockups/eco-snap-laptop.jpg',
+      phoneImage: '/mockups/eco-snap-phone.jpg',
       bgColor: 'bg-[#0a120c]',
       liveUrl: '#',
       caseStudyUrl: '#'
@@ -128,6 +127,8 @@ export default function App() {
       tags: 'Product Design • SaaS Design • Frontend Design',
       specs: '24+ Dashboard Screens • 5 SaaS Modules • 1 Design System',
       image: '/cortineix.jpg',
+      laptopImage: '/mockups/cortineix-laptop.jpg',
+      phoneImage: '/mockups/cortineix-phone.jpg',
       bgColor: 'bg-[#090e17]',
       liveUrl: 'https://cortinex-billingsystem.cloud/',
       caseStudyUrl: '#'
@@ -195,6 +196,12 @@ export default function App() {
     },
   ];
 
+  const circularDesignItems = designShowcaseItems.map((item) => ({
+    ...item,
+    src: item.image,
+    subtitle: item.category
+  }));
+
   const handleSelectProject = (project) => {
     setActiveProject(project);
     setViewMode('project-detail');
@@ -224,7 +231,7 @@ export default function App() {
         {viewMode === 'project-detail' && activeProject && (
           <div key="detail" className="min-h-[100dvh] w-screen p-2 sm:p-4 md:p-5 flex items-center justify-center pb-20 md:pb-5">
             <ProjectDetailPage
-              project={activeProject}
+              project={projects.find((p) => p.id === activeProject.id) || activeProject}
               onBack={() => handleNavigateToSection('works')}
               onNextProject={handleNextProject}
               onPrevProject={handlePrevProject}
@@ -263,7 +270,7 @@ export default function App() {
           >
             {/* PAGE 1: HOME */}
             <section id="home" className="min-h-[100dvh] md:h-screen w-full md:w-screen p-2 sm:p-4 md:p-5 flex items-center justify-center md:snap-start pb-20 md:pb-5">
-              <div className="w-full max-w-[1280px] min-h-[calc(100dvh-85px)] md:min-h-0 md:h-full md:max-h-[95vh] bg-white rounded-[24px] sm:rounded-[32px] md:rounded-[40px] border border-neutral-200/90 shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-3 sm:p-6 md:p-8 relative overflow-hidden flex flex-col justify-between">
+              <div className="w-full max-w-[1280px] min-h-[calc(100dvh-85px)] md:min-h-0 md:h-full md:max-h-[95vh] bg-white rounded-[24px] sm:rounded-[32px] md:rounded-[40px] border border-neutral-200/90 shadow-[0_20px_50px_rgba(0,0,0,0.06)] px-3 pt-3 pb-0 sm:px-6 sm:pt-6 sm:pb-0 md:px-8 md:pt-8 md:pb-0 relative overflow-hidden flex flex-col justify-between">
                 
                 {/* Header / Navbar */}
                 <Navbar onNavigate={handleNavigateToSection} activeHref={activeSection} />
@@ -271,10 +278,10 @@ export default function App() {
                 {/* Hero Main Section Container */}
                 <main className="relative w-full pt-1 md:pt-4 flex-1 flex flex-col justify-between overflow-hidden">
                   
-                  {/* Big Headline Block with TextType Typewriter Animation */}
+                  {/* Headline Block with TextType Typewriter Animation */}
                   <div className="w-full flex flex-col items-center justify-center z-10 pointer-events-none select-none pt-1 sm:pt-1">
                     <TextType
-                      text={[getTimeBasedGreeting(), "I'M RENUKARADHYA\nODEYAR"]}
+                      text={[getTimeBasedGreeting(), "I'm Renukaradhya\nOdeyar"]}
                       typingSpeed={60}
                       deletingSpeed={35}
                       pauseDuration={2000}
@@ -282,7 +289,7 @@ export default function App() {
                       showCursor={true}
                       cursorCharacter="|"
                       cursorClassName="text-[#a3f036] font-extrabold ml-1 animate-pulse"
-                      className="font-sohne-600 uppercase text-[1.5rem] xs:text-[1.85rem] sm:text-[3rem] md:text-[5.2rem] lg:text-[6.2rem] tracking-tight leading-[0.95] text-center text-neutral-900"
+                      className="font-hero-display text-[1.45rem] xs:text-[1.7rem] sm:text-[2.45rem] md:text-[3.5rem] lg:text-[4.25rem] tracking-tight leading-[1.06] text-center text-neutral-900"
                     />
                   </div>
 
@@ -295,7 +302,7 @@ export default function App() {
                   </div>
 
                   {/* Bottom Layout Row */}
-                  <div className="w-full flex flex-col md:flex-row items-center md:items-end justify-between gap-1.5 xs:gap-2 sm:gap-4 z-20 pt-1 md:pt-4 pb-0.5 md:pb-1 relative">
+                  <div className="w-full flex flex-col md:flex-row items-center md:items-end justify-between gap-1.5 xs:gap-2 sm:gap-4 z-20 pt-1 md:pt-4 pb-3 sm:pb-6 md:pb-8 relative">
                     
                     {/* Left Content Block */}
                     <motion.div 
@@ -374,50 +381,27 @@ export default function App() {
                     </p>
                   </div>
                   <span className="text-[10px] sm:text-xs font-sans text-neutral-500 font-semibold px-2 sm:px-2.5 py-1 rounded-full bg-neutral-100 border border-neutral-200/60">
-                    3D Depth Showcase
+                    3D Ring Showcase
                   </span>
                 </div>
 
-                {/* DepthCarousel 3D Showcase with TextLoop Ribbon Background */}
-                <div className="relative w-full flex-1 my-1 sm:my-2 overflow-hidden flex flex-col items-center justify-center min-h-[380px] xs:min-h-[420px] sm:min-h-0">
-                  
-                  {/* Background TextLoop Ribbon Effect */}
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 sm:opacity-30 select-none z-0 scale-105">
-                    <TextLoop
-                      text="SELECTED DESIGNS ✦ VISUAL ART ✦ UI/UX PROTOTYPES"
-                      shape="wave"
-                      speed={75}
-                      direction="forward"
-                      separator="✦"
-                      curviness={100}
-                      fontSize={32}
-                      fontWeight={900}
-                      letterSpacing={3}
-                      uppercase
-                      color="#000000"
-                      ribbon
-                      ribbonColor="#a3f036"
-                      ribbonWidth={80}
-                      pauseOnHover={false}
-                    />
-                  </div>
-
-                  {/* Foreground DepthCarousel */}
-                  <div className="relative z-10 w-full h-full flex-1 flex items-center justify-center">
-                    <DepthCarousel
-                      items={designShowcaseItems}
-                      onItemClick={(item) => setActiveDesign(item)}
-                      tilt={16}
-                      tiltDirection="right"
-                      perspective={1400}
-                      falloff={0.18}
-                      blur={4}
-                      autoplay={true}
-                      autoplayDelay={3500}
-                      loop={true}
-                      radius={20}
-                    />
-                  </div>
+                {/* CircularCarousel 3D Showcase */}
+                <div className="relative w-full flex-1 my-1 sm:my-2 overflow-hidden flex items-center justify-center h-[390px] xs:h-[430px] sm:h-auto min-h-[360px] text-neutral-900">
+                  <CircularCarousel
+                    items={circularDesignItems}
+                    preset="cylinder"
+                    intro="rise"
+                    cardWidth={440}
+                    aspectRatio={1.55}
+                    gap={36}
+                    speed={14}
+                    fadeColor="#ffffff"
+                    depthFade={0.48}
+                    innerShade={0.45}
+                    cornerRadius={16}
+                    captions
+                    onItemClick={(item) => setActiveDesign(item)}
+                  />
                 </div>
 
                 {/* Clean Minimalist Footer */}
@@ -461,12 +445,6 @@ export default function App() {
           onClose={() => setActiveDesign(null)}
           onNavigate={(newIndex) => setActiveDesign(designShowcaseItems[newIndex])}
         />
-      )}
-      {/* Interactive Roaming Axolotl Companion */}
-      {!isLoading && (
-        <Suspense fallback={null}>
-          <AxolotlCompanion />
-        </Suspense>
       )}
     </div>
   );
